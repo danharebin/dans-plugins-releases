@@ -1,7 +1,7 @@
 {
   "id": "dans-plugins",
   "name": "Dan's Plugins",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minAppVersion": "1.11.5",
   "description": "Securely install and update your purchased Dan's Plugins.",
   "author": "Dan",

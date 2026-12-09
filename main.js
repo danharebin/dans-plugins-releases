@@ -9100,17 +9100,21 @@ var WindowsPackageFiles = class {
   }
   async create(path, bytes) {
     await this.checkpoint();
-    let handle = await this.fs.open(path, "wx+");
+    let handle = await this.fs.open(path, "wx+"), written;
     try {
       let before = await handle.stat({ bigint: !0 });
       if (!before.isFile() || !sameFile(before, before) || !sameIdentity(before, await this.fs.lstat(path, { bigint: !0 }))) throw new Error();
       await this.writeHandle(handle, bytes, void 0, artifactLabel(path));
       let after = await handle.stat({ bigint: !0 });
       if (!sameIdentity(before, after) || after.size !== BigInt(bytes.length)) throw new Error();
-      return await this.readHandle(path, handle, after, bytes.length, bytes);
+      written = await this.readHandle(path, handle, after, bytes.length, bytes);
     } finally {
       await handle.close();
     }
+    let checks2 = new NativeReadChecks(path, this.source(path)), closed = await checks2.run("path-stat", () => this.fs.lstat(path, { bigint: !0 }));
+    checks2.security(written.stat, closed, "security-after"), checks2.snapshot(closed, closed, "snapshot"), checks2.snapshot(written.stat, { ...closed, ctimeNs: written.stat.ctimeNs }, "snapshot");
+    let verified = await this.read(path, bytes.length, { ...written, stat: closed }), final = await checks2.run("path-after", () => this.fs.lstat(path, { bigint: !0 }));
+    return checks2.security(written.stat, final, "security-after"), checks2.snapshot(verified.stat, final, "path-after"), verified;
   }
 };
 
